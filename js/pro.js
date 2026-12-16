@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
         card.id ||= `konu-${i + 1}`;
         const a = nav.appendChild(document.createElement("a"));
         a.href = `#${card.id}`;
-        a.textContent = card.querySelector("h2").textContent.split(/,| ve | & /)[0].trim();
+        a.textContent = card.dataset.jump || card.querySelector("h2").textContent.split(/,| ve | & /)[0].trim();
     });
     const grid = cards[0].parentElement;
     grid.parentElement.insertBefore(nav, grid);

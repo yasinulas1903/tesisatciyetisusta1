@@ -74,14 +74,17 @@ h1,h2,h3,.hero-trust-dark strong{font-family:'Bricolage Grotesque','Plus Jakarta
 
 /* Uygulamalar sayfası: geniş, yan yana kartlar (ana sayfayı etkilemez) */
 .jobs-grid:not([data-limit]){grid-template-columns:minmax(0,1fr);gap:32px}
-.jobs-grid:not([data-limit]) .job-card{display:grid;grid-template-columns:minmax(0,1fr);border-radius:20px}
+.jobs-grid:not([data-limit]) .job-card{display:grid;grid-template-columns:minmax(0,1fr);border-radius:20px;align-items:stretch}
 .jobs-grid:not([data-limit]) .ba-item{position:relative;aspect-ratio:4/3;overflow:hidden}
-.jobs-grid:not([data-limit]) .ba-item img{position:absolute;inset:0}
+.jobs-grid:not([data-limit]) .ba-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ba-badge{z-index:2}
 .jobs-grid:not([data-limit]) .job-body h3{font-size:clamp(1.3rem,2.2vw,1.7rem);line-height:1.25;margin:10px 0}
 .jobs-grid:not([data-limit]) .job-body p{font-size:1rem}
 @media(min-width:820px){
 .jobs-grid:not([data-limit]) .job-card{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
 .jobs-grid:not([data-limit]) .job-card:nth-child(even) .ba-images{order:2}
+.jobs-grid:not([data-limit]) .ba-images{height:100%;align-self:stretch;grid-template-rows:1fr}
+.jobs-grid:not([data-limit]) .ba-item{aspect-ratio:auto;height:100%;min-height:300px}
 .jobs-grid:not([data-limit]) .job-body{align-self:center;padding:32px}}
 
 /* İletişim sayfası */
@@ -95,3 +98,34 @@ h1,h2,h3,.hero-trust-dark strong{font-family:'Bricolage Grotesque','Plus Jakarta
 .channel-item:first-child strong{font-size:1.6rem}
 .channel-item:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
 .contact-split .hero-card{border-radius:22px;border-top:8px solid var(--accent);box-shadow:var(--shadow-lg)}
+
+/* Detay kartları aksiyon grubu ve tek fotoğraflı uygulama kartı */
+.detail-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.job-card-actions{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.job-gallery-btn{background:none;border:none;padding:0;font-family:inherit;cursor:pointer}
+.ba-images[data-gallery]{cursor:pointer}
+.ba-images--single{grid-template-columns:1fr}
+.ba-images--single .ba-item{aspect-ratio:16/9}
+
+/* Fotoğraf Galerisi Penceresi (Modal) */
+body.modal-open{overflow:hidden}
+.gallery-modal[hidden]{display:none}
+.gallery-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px}
+.gallery-modal-backdrop{position:absolute;inset:0;background:rgba(6,34,41,.76);backdrop-filter:blur(4px)}
+.gallery-modal-dialog{position:relative;z-index:1;width:min(1040px,100%);max-height:90vh;background:#fff;border-radius:20px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;border-top:6px solid var(--accent)}
+.gallery-modal-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 24px;border-bottom:1px solid var(--border);background:#fff}
+.gallery-modal-badge{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.04em;color:var(--primary-dark);background:#e0f2fe;padding:4px 10px;border-radius:999px;margin-bottom:6px}
+.gallery-modal-header h2{font-size:clamp(1.15rem,2.2vw,1.5rem);line-height:1.25;color:var(--navy)}
+.gallery-modal-close{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:#f8fafc;color:var(--navy);font-size:1.5rem;line-height:1;cursor:pointer;flex-shrink:0;display:grid;place-items:center;transition:background .15s,color .15s}
+.gallery-modal-close:hover{background:var(--navy);color:#fff}
+.gallery-modal-body{padding:22px 24px;overflow-y:auto;background:var(--bg)}
+.gallery-modal-desc{color:var(--muted);font-size:.96rem;margin-bottom:18px;line-height:1.6}
+.gallery-modal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.gallery-modal-item{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 18px -8px rgba(15,23,42,.12)}
+.gallery-modal-img-wrap{position:relative;height:250px;background:#082f38;display:grid;place-items:center;overflow:hidden}
+.gallery-modal-img-wrap img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.gallery-modal-num{position:absolute;top:10px;left:10px;background:rgba(8,47,56,.86);color:#fff;font-size:.72rem;font-weight:800;padding:4px 9px;border-radius:999px;letter-spacing:.03em}
+.gallery-modal-caption{padding:13px 15px;flex:1;border-top:1px solid var(--border)}
+.gallery-modal-caption strong{display:block;font-size:.82rem;color:var(--primary-dark);margin-bottom:4px}
+.gallery-modal-caption p{font-size:.88rem;color:var(--text);line-height:1.5;margin:0}
+.gallery-modal-footer{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding:14px 24px;border-top:1px solid var(--border);background:#fff}

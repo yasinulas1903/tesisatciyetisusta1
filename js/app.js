@@ -22,28 +22,53 @@ document.addEventListener("DOMContentLoaded", async () => {
                 return;
             }
 
-            jobsGrid.innerHTML = filtered.map(job => `
-              <article class="job-card">
-                <div class="ba-images">
-                  <div class="ba-item">
-                    <span class="ba-badge ba-before">ÖNCESİ</span>
-                    <img src="${job.beforeImg}" alt="${job.title} öncesi" loading="lazy" />
-                  </div>
-                  <div class="ba-item">
-                    <span class="ba-badge ba-after">SONRASI</span>
-                    <img src="${job.afterImg}" alt="${job.title} sonrası" loading="lazy" />
-                  </div>
-                </div>
-                <div class="job-body">
-                  <div class="job-meta">
-                    <span class="job-cat">${job.category}</span>
-                    <span class="job-loc">${job.location ? `<svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ${job.location} • ` : ""}${job.date}</span>
-                  </div>
-                  <h3>${job.title}</h3>
-                  <p>${job.description}</p>
-                </div>
-              </article>
-            `).join("");
+            jobsGrid.innerHTML = filtered.map(job => {
+                const beforeLabel = job.beforeLabel || "ÖNCESİ";
+                const afterLabel = job.afterLabel || "SONRASI";
+                const photoCount = Array.isArray(job.photos) ? job.photos.length : 0;
+                const mediaHtml = job.singleImage
+                    ? `
+                        <div class="ba-images ba-images--single"${photoCount > 0 ? ` data-gallery="${job.id}"` : ""}>
+                          <div class="ba-item">
+                            <span class="ba-badge ba-after">${beforeLabel}</span>
+                            <img src="${job.beforeImg}" alt="${job.title}" loading="lazy" />
+                          </div>
+                        </div>
+                      `
+                    : `
+                        <div class="ba-images"${photoCount > 0 ? ` data-gallery="${job.id}"` : ""}>
+                          <div class="ba-item">
+                            <span class="ba-badge ba-before">${beforeLabel}</span>
+                            <img src="${job.beforeImg}" alt="${job.title} öncesi" loading="lazy" />
+                          </div>
+                          <div class="ba-item">
+                            <span class="ba-badge ba-after">${afterLabel}</span>
+                            <img src="${job.afterImg}" alt="${job.title} sonrası" loading="lazy" />
+                          </div>
+                        </div>
+                      `;
+
+                return `
+                  <article class="job-card">
+                    ${mediaHtml}
+                    <div class="job-body">
+                      <div class="job-meta">
+                        <span class="job-cat">${job.category}</span>
+                        <span class="job-loc">${job.location ? `<svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ${job.location} • ` : ""}${job.date}</span>
+                      </div>
+                      <h3>${job.title}</h3>
+                      <p>${job.description}</p>
+                      ${photoCount > 0 ? `
+                        <div class="job-card-actions">
+                          <button type="button" class="fault-link job-gallery-btn" data-gallery="${job.id}">
+                            ${photoCount > 2 ? `Tüm Fotoğrafları Gör (${photoCount} Fotoğraf) →` : `Fotoğrafları İncele (${photoCount}) →`}
+                          </button>
+                        </div>
+                      ` : ""}
+                    </div>
+                  </article>
+                `;
+            }).join("");
         }
 
         filterBtns.forEach(btn => {
