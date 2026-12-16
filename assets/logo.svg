@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Tesisatçı Yetiş Usta Logosu">
+  <rect width="64" height="64" rx="16" fill="#0F172A"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#1E293B" stroke-width="2"/>
+  <!-- Stylized Water Drop -->
+  <path d="M32 10C32 10 17 26.5 17 37.5C17 45.7843 23.7157 52.5 32 52.5C40.2843 52.5 47 45.7843 47 37.5C47 26.5 32 10 32 10Z" fill="#0B5ED7"/>
+  <!-- Inner Precision Pipe & Wrench Geometry -->
+  <path d="M32 17.5C27.5 23.2 22.5 30.8 22.5 37.5C22.5 42.7467 26.7533 47 32 47C37.2467 47 41.5 42.7467 41.5 37.5C41.5 30.8 36.5 23.2 32 17.5Z" fill="#1D4ED8"/>
+  <!-- Clean Wrench Jaw + Pipe Accent -->
+  <path d="M27 33.5L32 28.5L37 33.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 29V42.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="32" cy="42.5" r="3" fill="#F97316"/>
+  <!-- Highlight -->
+  <circle cx="45" cy="18" r="4" fill="#F97316"/>
+</svg>
