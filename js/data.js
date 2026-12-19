@@ -1,5 +1,5 @@
 // Canlıda Cloudflare Worker bağladığında buraya Worker URL'ini yazacaksın (Örn: "https://api.yasinulas.com/api/jobs")
-const API_ENDPOINT = "";
+const API_ENDPOINT = "https://yetis-usta-api.yasinulas390.workers.dev/api/jobs";
 const STORAGE_KEY = "yetis_usta_jobs_v4";
 const LEGACY_KEYS = ["yetis_usta_jobs_v3", "yetis_usta_jobs_v2", "yetis_usta_jobs_v1"];
 
@@ -549,11 +549,76 @@ const GOOGLE_REVIEWS = [
     }
 ];
 
+function normalizeJob(job) {
+    if (!job || typeof job !== "object") return null;
+
+    const rawPhotos = Array.isArray(job.photos) ? job.photos : [];
+    const normalizedPhotos = rawPhotos
+        .map((p, idx) => {
+            if (typeof p === "string") {
+                return { src: p, caption: `Fotoğraf ${idx + 1}` };
+            }
+            if (p && typeof p === "object" && p.src) {
+                return {
+                    src: p.src,
+                    caption: p.caption || (idx === 0 ? (job.beforeLabel || "Öncesi") : (job.afterLabel || "Sonrası"))
+                };
+            }
+            return null;
+        })
+        .filter(Boolean);
+
+    const beforeImg = job.beforeImg || normalizedPhotos[0]?.src || "";
+    const afterImg = job.afterImg || normalizedPhotos[1]?.src || beforeImg;
+    const singleImage = Boolean(job.singleImage);
+
+    const photos = normalizedPhotos.length > 0
+        ? normalizedPhotos
+        : [
+            ...(beforeImg ? [{ src: beforeImg, caption: job.beforeLabel || "ÖNCESİ" }] : []),
+            ...(!singleImage && afterImg && afterImg !== beforeImg
+                ? [{ src: afterImg, caption: job.afterLabel || "SONRASI" }]
+                : [])
+        ];
+
+    return {
+        ...job,
+        id: job.id || `job-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        title: job.title || "Uygulama",
+        category: job.category || "Tamir & Montaj",
+        location: job.location || "İstanbul Anadolu Yakası",
+        date: job.date || "Yeni Eklendi",
+        description: job.description || "",
+        beforeImg,
+        afterImg,
+        beforeLabel: job.beforeLabel || "ÖNCESİ",
+        afterLabel: job.afterLabel || "SONRASI",
+        singleImage,
+        photos
+    };
+}
+
+function mergeWithDefaults(remoteJobs) {
+    const cleanRemote = (Array.isArray(remoteJobs) ? remoteJobs : [])
+        .map(normalizeJob)
+        .filter(Boolean);
+    const seenIds = new Set(cleanRemote.map(j => j.id));
+    const defaults = DEFAULT_JOBS
+        .map(normalizeJob)
+        .filter(j => j && !seenIds.has(j.id));
+    return [...cleanRemote, ...defaults];
+}
+
 async function getJobs() {
     if (API_ENDPOINT) {
         try {
-            const res = await fetch(API_ENDPOINT);
-            if (res.ok) return await res.json();
+            const res = await fetch(API_ENDPOINT, { cache: "no-store" });
+            if (res.ok) {
+                const apiData = await res.json();
+                if (Array.isArray(apiData)) {
+                    return mergeWithDefaults(apiData);
+                }
+            }
         } catch (err) {
             console.error("API bağlantı hatası, yerel veriye dönülüyor:", err);
         }
@@ -569,19 +634,31 @@ async function getJobs() {
                     item => typeof item.beforeImg === "string" && item.beforeImg.startsWith("data:")
                 );
                 if (customJobs.length > 0) {
-                    const merged = [...customJobs, ...DEFAULT_JOBS];
+                    const merged = mergeWithDefaults(customJobs);
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
                     return merged;
                 }
             } catch (_) { /* ignore malformed legacy data */ }
         }
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_JOBS));
-        return DEFAULT_JOBS;
+        const defaults = DEFAULT_JOBS.map(normalizeJob).filter(Boolean);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults));
+        return defaults;
     }
-    return JSON.parse(saved);
+
+    try {
+        const parsed = JSON.parse(saved);
+        return mergeWithDefaults(parsed);
+    } catch (_) {
+        return DEFAULT_JOBS.map(normalizeJob).filter(Boolean);
+    }
 }
 
 async function saveJob(newJob, adminToken = "") {
+    const normalizedNewJob = normalizeJob({
+        ...newJob,
+        id: newJob?.id || `uyg-${Date.now()}`
+    });
+
     if (API_ENDPOINT) {
         const res = await fetch(API_ENDPOINT, {
             method: "POST",
@@ -589,21 +666,21 @@ async function saveJob(newJob, adminToken = "") {
                 "Content-Type": "application/json",
                 "Authorization": `Bearer ${adminToken}`
             },
-            body: JSON.stringify(newJob)
+            body: JSON.stringify(normalizedNewJob)
         });
         if (!res.ok) throw new Error("Sunucuya kaydedilemedi.");
-        return await res.json();
+        return normalizeJob(await res.json());
     }
 
     const jobs = await getJobs();
-    jobs.unshift(newJob);
+    jobs.unshift(normalizedNewJob);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
-    return newJob;
+    return normalizedNewJob;
 }
 
 async function deleteJob(jobId, adminToken = "") {
     if (API_ENDPOINT) {
-        const res = await fetch(`${API_ENDPOINT}/${jobId}`, {
+        const res = await fetch(`${API_ENDPOINT}/${encodeURIComponent(jobId)}`, {
             method: "DELETE",
             headers: { "Authorization": `Bearer ${adminToken}` }
         });

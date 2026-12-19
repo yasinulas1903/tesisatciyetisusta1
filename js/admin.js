@@ -1,5 +1,3 @@
-// Geçici demo şifresi (Canlıda Worker API tarafında doğrulanacak)
-const DEMO_PASS = "yetis2026";
 const SESSION_KEY = "yetis_usta_auth";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -12,11 +10,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const addJobForm = document.getElementById("addJobForm");
     const beforeInput = document.getElementById("beforeImage");
     const afterInput = document.getElementById("afterImage");
+    const singleImageInput = document.getElementById("singleImage"); // Opsiyonel checkbox varsa
+    const beforeLabelInput = document.getElementById("beforeLabel"); // Opsiyonel input varsa
+    const afterLabelInput = document.getElementById("afterLabel"); // Opsiyonel input varsa
     const beforePreview = document.getElementById("beforePreview");
     const afterPreview = document.getElementById("afterPreview");
     const saveStatus = document.getElementById("saveStatus");
     const adminJobsList = document.getElementById("adminJobsList");
     const jobCount = document.getElementById("jobCount");
+
+    function escapeHtml(str = "") {
+        return String(str)
+            .split("&").join("&amp;")
+            .split("<").join("&lt;")
+            .split(">").join("&gt;")
+            .split('"').join("&quot;");
+    }
 
     function checkAuth() {
         const token = sessionStorage.getItem(SESSION_KEY);
@@ -30,17 +39,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Giriş işlemi
+    // Giriş işlemi (Doğrulama Worker tarafında ADMIN_PASS ile yapılır)
     loginForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        const pass = document.getElementById("adminPassword").value;
-        if (pass === DEMO_PASS) {
-            sessionStorage.setItem(SESSION_KEY, pass);
-            loginError.hidden = true;
-            checkAuth();
-        } else {
+        const pass = document.getElementById("adminPassword").value.trim();
+        if (!pass) {
+            loginError.textContent = "Lütfen şifre girin.";
             loginError.hidden = false;
+            return;
         }
+        sessionStorage.setItem(SESSION_KEY, pass);
+        loginError.hidden = true;
+        checkAuth();
     });
 
     // Çıkış işlemi
@@ -52,6 +62,10 @@ document.addEventListener("DOMContentLoaded", () => {
     // Telefondan seçilen büyük fotoğrafları otomatik küçültüp Base64'e çevirir
     function compressImage(file, maxWidth = 800, quality = 0.78) {
         return new Promise((resolve, reject) => {
+            if (!file) {
+                resolve("");
+                return;
+            }
             const reader = new FileReader();
             reader.onload = (event) => {
                 const img = new Image();
@@ -81,14 +95,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Önizleme gösterimi
     async function handlePreview(inputEl, previewEl) {
-        const file = inputEl.files[0];
-        if (!file) return;
+        const file = inputEl?.files?.[0];
+        if (!file || !previewEl) return;
         const compressed = await compressImage(file, 500, 0.7);
         previewEl.innerHTML = `<img src="${compressed}" alt="Önizleme" />`;
     }
 
-    beforeInput.addEventListener("change", () => handlePreview(beforeInput, beforePreview));
-    afterInput.addEventListener("change", () => handlePreview(afterInput, afterPreview));
+    beforeInput?.addEventListener("change", () => handlePreview(beforeInput, beforePreview));
+    afterInput?.addEventListener("change", () => handlePreview(afterInput, afterPreview));
+
+    // API'deki (KV) mevcut işleri tek başına çekmek için yardımcı
+    async function getRemoteJobs() {
+        if (typeof API_ENDPOINT === "undefined" || !API_ENDPOINT) {
+            return [];
+        }
+        try {
+            const res = await fetch(API_ENDPOINT, { cache: "no-store" });
+            if (!res.ok) return [];
+            const data = await res.json();
+            return Array.isArray(data) ? data : [];
+        } catch (_) {
+            return [];
+        }
+    }
 
     // Yeni iş kaydetme
     addJobForm.addEventListener("submit", async (e) => {
@@ -98,37 +127,68 @@ document.addEventListener("DOMContentLoaded", () => {
         saveBtn.textContent = "Fotoğraflar hazırlanıyor...";
 
         try {
-            const beforeFile = beforeInput.files[0];
-            const afterFile = afterInput.files[0];
+            const beforeFile = beforeInput?.files?.[0];
+            const afterFile = afterInput?.files?.[0];
+
+            if (!beforeFile) {
+                throw new Error("Lütfen en az bir fotoğraf seçin.");
+            }
+
+            const singleImage = Boolean(singleImageInput?.checked) || !afterFile;
+            const beforeLabel = (beforeLabelInput?.value || (singleImage ? "UYGULAMA" : "ÖNCESİ")).trim();
+            const afterLabel = (afterLabelInput?.value || "SONRASI").trim();
 
             const beforeBase64 = await compressImage(beforeFile);
-            const afterBase64 = await compressImage(afterFile);
+            const afterBase64 = singleImage ? beforeBase64 : await compressImage(afterFile);
 
+            const title = document.getElementById("jobTitle").value.trim();
+            const category = document.getElementById("jobCategory").value;
+            const location = document.getElementById("jobLocation").value.trim() || "İstanbul Anadolu Yakası";
+            const description = document.getElementById("jobDesc").value.trim();
             const today = new Date().toLocaleDateString("tr-TR");
+
+            const photos = [
+                { src: beforeBase64, caption: `${title} — ${beforeLabel}` }
+            ];
+            if (!singleImage && afterBase64) {
+                photos.push({ src: afterBase64, caption: `${title} — ${afterLabel}` });
+            }
+
             const newJob = {
                 id: "job-" + Date.now(),
-                title: document.getElementById("jobTitle").value.trim(),
-                category: document.getElementById("jobCategory").value,
-                location: document.getElementById("jobLocation").value.trim(),
+                title,
+                category,
+                location,
                 date: today,
-                description: document.getElementById("jobDesc").value.trim(),
+                description,
                 beforeImg: beforeBase64,
-                afterImg: afterBase64
+                afterImg: afterBase64,
+                beforeLabel,
+                afterLabel,
+                singleImage,
+                photos
             };
 
             const token = sessionStorage.getItem(SESSION_KEY) || "";
             await saveJob(newJob, token);
 
             addJobForm.reset();
-            beforePreview.textContent = "Fotoğraf seçilmedi";
-            afterPreview.textContent = "Fotoğraf seçilmedi";
+            if (beforePreview) beforePreview.textContent = "Fotoğraf seçilmedi";
+            if (afterPreview) afterPreview.textContent = "Fotoğraf seçilmedi";
 
-            saveStatus.textContent = "✅ İş başarıyla yayınlandı! Ana sayfada görüntüleniyor.";
+            saveStatus.textContent = "✅ İş başarıyla yayınlandı! Uygulamalar sayfasında görüntüleniyor.";
             saveStatus.hidden = false;
             setTimeout(() => { saveStatus.hidden = true; }, 4000);
 
             await loadAdminJobs();
         } catch (err) {
+            const msg = String(err?.message || "");
+            if (msg.includes("401") || msg.toLowerCase().includes("yetkisiz") || msg.toLowerCase().includes("kaydedilemedi")) {
+                sessionStorage.removeItem(SESSION_KEY);
+                loginError.textContent = "Admin şifresi hatalı veya oturum süresi doldu. Tekrar giriş yapın.";
+                loginError.hidden = false;
+                checkAuth();
+            }
             alert("Kayıt sırasında bir hata oluştu: " + err.message);
         } finally {
             saveBtn.disabled = false;
@@ -138,27 +198,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Mevcut işleri listeleme ve silme
     async function loadAdminJobs() {
-        const jobs = await getJobs();
-        jobCount.textContent = jobs.length;
+        const remoteJobs = await getRemoteJobs();
+        const defaultJobs = typeof DEFAULT_JOBS !== "undefined" ? DEFAULT_JOBS : [];
+        const defaultIds = new Set(defaultJobs.map(j => j.id));
 
-        adminJobsList.innerHTML = jobs.map(job => `
+        const allJobs = typeof getJobs === "function" ? await getJobs() : [...remoteJobs, ...defaultJobs];
+        jobCount.textContent = allJobs.length;
+
+        const remoteIdSet = new Set(remoteJobs.map(j => j.id));
+
+        adminJobsList.innerHTML = allJobs.map(job => {
+            const canDelete = remoteIdSet.has(job.id) || (!defaultIds.has(job.id) && !API_ENDPOINT);
+            return `
       <div class="admin-job-item">
         <div>
-          <strong>${job.title}</strong>
+          <strong>${escapeHtml(job.title)}</strong>
           <div style="font-size:0.82rem; color:#64748b;">
-            ${job.category} • ${job.date} ${job.location ? `• ${job.location}` : ""}
+            ${escapeHtml(job.category)} • ${escapeHtml(job.date)} ${job.location ? `• ${escapeHtml(job.location)}` : ""}
           </div>
         </div>
-        <button class="btn btn-danger" data-id="${job.id}">Sil</button>
+        ${canDelete
+                    ? `<button class="btn btn-danger" data-id="${escapeHtml(job.id)}">Sil</button>`
+                    : `<span style="font-size:0.78rem; color:#64748b; font-weight:600;">Sabit</span>`
+                }
       </div>
-    `).join("");
+    `;
+        }).join("");
 
         adminJobsList.querySelectorAll(".btn-danger").forEach(btn => {
             btn.addEventListener("click", async () => {
                 if (!confirm("Bu işi silmek istediğinize emin misiniz?")) return;
                 const token = sessionStorage.getItem(SESSION_KEY) || "";
-                await deleteJob(btn.dataset.id, token);
-                await loadAdminJobs();
+                try {
+                    await deleteJob(btn.dataset.id, token);
+                    await loadAdminJobs();
+                } catch (err) {
+                    alert("Silme hatası: " + err.message);
+                }
             });
         });
     }

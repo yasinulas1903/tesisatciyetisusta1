@@ -1,3 +1,11 @@
+function escapeHtml(str = "") {
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     const menuToggle = document.getElementById("menuToggle");
     const mainNav = document.getElementById("mainNav");
@@ -100,7 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Paylaşılan Fotoğraf Galerisi Penceresi (Hizmetler, Arıza Rehberi, Uygulamalar)
-    if (typeof DEFAULT_JOBS !== "undefined") {
+    if (typeof DEFAULT_JOBS !== "undefined" || typeof getJobs === "function") {
         let modal = null;
 
         function ensureModal() {
@@ -119,7 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             <span class="gallery-modal-badge" id="galleryModalCount"></span>
                             <h2 id="galleryModalTitle"></h2>
                         </div>
-                        <button type="button" class="gallery-modal-close" aria-label="Pencereyi Kapat" data-close="true">&times;</button>
+                        <button type="button" class="gallery-modal-close" aria-label="Pencereyi Kapat" data-close="true">×</button>
                     </div>
                     <div class="gallery-modal-body">
                         <p class="gallery-modal-desc" id="galleryModalDesc"></p>
@@ -158,9 +166,13 @@ document.addEventListener("DOMContentLoaded", () => {
             const ids = idsCsv.split(",").map(s => s.trim()).filter(Boolean);
             if (!ids.length) return;
 
-            const jobs = typeof getJobs === "function" ? await getJobs() : DEFAULT_JOBS;
+            const fallbackDefaults = typeof DEFAULT_JOBS !== "undefined" ? DEFAULT_JOBS : [];
+            const jobs = Array.isArray(window.__ALL_JOBS__) && window.__ALL_JOBS__.length
+                ? window.__ALL_JOBS__
+                : (typeof getJobs === "function" ? await getJobs() : fallbackDefaults);
+
             const matched = ids
-                .map(id => jobs.find(j => j.id === id) || DEFAULT_JOBS.find(j => j.id === id))
+                .map(id => jobs.find(j => j.id === id) || fallbackDefaults.find(j => j.id === id))
                 .filter(Boolean);
 
             if (!matched.length) return;
@@ -168,10 +180,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const photos = [];
             matched.forEach(job => {
                 if (Array.isArray(job.photos) && job.photos.length) {
-                    job.photos.forEach(p => photos.push({ src: p.src, caption: p.caption, group: job.title }));
+                    job.photos.forEach(p => photos.push({
+                        src: p.src || job.beforeImg || job.afterImg,
+                        caption: p.caption || job.title,
+                        group: job.title
+                    }));
                 } else {
                     if (job.beforeImg) photos.push({ src: job.beforeImg, caption: `${job.title} — Öncesi`, group: job.title });
-                    if (job.afterImg && job.afterImg !== job.beforeImg) {
+                    if (!job.singleImage && job.afterImg && job.afterImg !== job.beforeImg) {
                         photos.push({ src: job.afterImg, caption: `${job.title} — Sonrası`, group: job.title });
                     }
                 }
@@ -192,11 +208,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 <figure class="gallery-modal-item">
                     <div class="gallery-modal-img-wrap">
                         <span class="gallery-modal-num">${idx + 1} / ${photos.length}</span>
-                        <img src="${item.src}" alt="${titleText} - Fotoğraf ${idx + 1}" loading="lazy" />
+                        <img src="${escapeHtml(item.src)}" alt="${escapeHtml(titleText)} - Fotoğraf ${idx + 1}" loading="lazy" />
                     </div>
                     <figcaption class="gallery-modal-caption">
-                        ${matched.length > 1 ? `<strong>${item.group}</strong>` : ""}
-                        <p>${item.caption}</p>
+                        ${matched.length > 1 ? `<strong>${escapeHtml(item.group)}</strong>` : ""}
+                        <p>${escapeHtml(item.caption)}</p>
                     </figcaption>
                 </figure>
             `).join("");
