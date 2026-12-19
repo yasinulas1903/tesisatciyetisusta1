@@ -43,7 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // Detay sayfalarında hızlı geçiş düğmeleri
 document.addEventListener("DOMContentLoaded", () => {
     const cards = document.querySelectorAll(".detail-card");
-    if (!cards.length) return;
+    if (cards.length < 2) return;
     const nav = document.createElement("nav");
     nav.className = "container jump";
     nav.setAttribute("aria-label", "Sayfa içi başlıklar");
