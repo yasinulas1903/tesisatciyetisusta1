@@ -21,10 +21,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function escapeHtml(str = "") {
         return String(str)
-            .split("&").join("&amp;")
-            .split("<").join("&lt;")
-            .split(">").join("&gt;")
-            .split('"').join("&quot;");
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function getAuthEndpoint() {
+        if (typeof API_ENDPOINT === "undefined" || !API_ENDPOINT) {
+            return "";
+        }
+        return API_ENDPOINT.replace(/\/api\/jobs\/?$/, "/api/auth");
+    }
+
+    async function verifyAdminPassword(pass) {
+        const authUrl = getAuthEndpoint();
+        if (!authUrl) {
+            throw new Error("API_ENDPOINT tanımlı değil.");
+        }
+
+        const res = await fetch(authUrl, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${pass}`,
+                "Content-Type": "application/json"
+            }
+        });
+
+        if (res.status === 401) {
+            return false;
+        }
+        if (!res.ok) {
+            throw new Error(`Sunucu doğrulama hatası (${res.status})`);
+        }
+        return true;
     }
 
     function checkAuth() {
@@ -39,18 +70,40 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Giriş işlemi (Doğrulama Worker tarafında ADMIN_PASS ile yapılır)
-    loginForm.addEventListener("submit", (e) => {
+    // Giriş işlemi (Worker /api/auth üzerinden ADMIN_PASS ile doğrulanır)
+    loginForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const pass = document.getElementById("adminPassword").value.trim();
+        const passwordInput = document.getElementById("adminPassword");
+        const submitBtn = loginForm.querySelector("button[type='submit']");
+        const pass = (passwordInput?.value || "").trim();
+
         if (!pass) {
             loginError.textContent = "Lütfen şifre girin.";
             loginError.hidden = false;
             return;
         }
-        sessionStorage.setItem(SESSION_KEY, pass);
+
+        if (submitBtn) submitBtn.disabled = true;
         loginError.hidden = true;
-        checkAuth();
+
+        try {
+            const isValid = await verifyAdminPassword(pass);
+            if (!isValid) {
+                sessionStorage.removeItem(SESSION_KEY);
+                loginError.textContent = "Şifre hatalı. Tekrar deneyin.";
+                loginError.hidden = false;
+                return;
+            }
+
+            sessionStorage.setItem(SESSION_KEY, pass);
+            if (passwordInput) passwordInput.value = "";
+            checkAuth();
+        } catch (err) {
+            loginError.textContent = "Doğrulama yapılamadı: " + err.message;
+            loginError.hidden = false;
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+        }
     });
 
     // Çıkış işlemi
@@ -178,6 +231,8 @@ document.addEventListener("DOMContentLoaded", () => {
             await saveJob(newJob, token);
 
             addJobForm.reset();
+            delete cropped[beforeInput.id];
+            delete cropped[afterInput.id];
             if (beforePreview) beforePreview.textContent = "Fotoğraf seçilmedi";
             if (afterPreview) afterPreview.textContent = "Fotoğraf seçilmedi";
 
@@ -188,7 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
             await loadAdminJobs();
         } catch (err) {
             const msg = String(err?.message || "");
-            if (msg.includes("401") || msg.toLowerCase().includes("yetkisiz") || msg.toLowerCase().includes("kaydedilemedi")) {
+            if (msg.includes("401") || msg.toLowerCase().includes("yetkisiz")) {
                 sessionStorage.removeItem(SESSION_KEY);
                 loginError.textContent = "Admin şifresi hatalı veya oturum süresi doldu. Tekrar giriş yapın.";
                 loginError.hidden = false;
