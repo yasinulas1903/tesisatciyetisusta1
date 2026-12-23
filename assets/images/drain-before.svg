@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" fill="none" role="img" aria-label="Tıkalı mutfak gideri ve birikinti">
+  <rect width="600" height="450" fill="#0F172A"/>
+  <!-- Drain Pipe Cutaway -->
+  <path d="M80 140 H280 Q320 140 320 180 V330" stroke="#334155" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M80 140 H280 Q320 140 320 180 V330" stroke="#1E293B" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Clog / Blockage -->
+  <ellipse cx="290" cy="150" rx="38" ry="26" fill="#B45309"/>
+  <circle cx="272" cy="146" r="16" fill="#92400E"/>
+  <circle cx="304" cy="162" r="18" fill="#78350F"/>
+  <!-- Backed-up Water -->
+  <path d="M80 140 H265" stroke="#EF4444" stroke-width="24" stroke-linecap="round" stroke-opacity="0.7"/>
+  <rect x="200" y="290" width="200" height="36" rx="8" fill="#DC2626"/>
+  <text x="228" y="313" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Tıkalı Gider Hattı</text>
+</svg>

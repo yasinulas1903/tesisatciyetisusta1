@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none" role="img" aria-label="Banyo ve mutfak tadilatı ile vitrifiye montajı">
+  <defs>
+    <linearGradient id="wallB" x1="0" y1="0" x2="600" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F1F5F9"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.2"/>
+    </linearGradient>
+    <pattern id="bTiles" width="60" height="40" patternUnits="userSpaceOnUse">
+      <rect width="60" height="40" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="400" rx="16" fill="url(#wallB)"/>
+  <rect width="600" height="310" fill="url(#bTiles)"/>
+  <!-- Floor -->
+  <rect y="310" width="600" height="90" fill="#CBD5E1"/>
+  <!-- Mirror & Vanity -->
+  <rect x="64" y="64" width="150" height="120" rx="14" fill="#FFFFFF" stroke="#94A3B8" stroke-width="3"/>
+  <path d="M84 96 L120 76 M96 122 L152 86" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+  <!-- Vanity Cabinet -->
+  <rect x="54" y="218" width="170" height="92" rx="8" fill="#1E293B"/>
+  <rect x="50" y="206" width="178" height="16" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <!-- Sink & Faucet -->
+  <path d="M98 206 C98 188 180 188 180 206" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+  <path d="M139 206 V186 C139 178 152 178 152 186" stroke="#475569" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <!-- Shower Cabin -->
+  <rect x="276" y="42" width="186" height="268" rx="6" fill="url(#glass)" stroke="#64748B" stroke-width="2.5"/>
+  <!-- Rain Shower -->
+  <path d="M350 72 V112 M350 86 H386" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+  <rect x="372" y="88" width="28" height="6" rx="3" fill="#1E293B"/>
+  <path d="M376 100 V132 M386 100 V142 M396 100 V132" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
+  <!-- Wall-hung Toilet -->
+  <rect x="492" y="136" width="70" height="174" rx="6" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="512" y="158" width="30" height="18" rx="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <path d="M498 228 H558 C558 264 532 276 508 268 C498 264 498 246 498 228Z" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+  <rect x="498" y="224" width="60" height="7" rx="3" fill="#CBD5E1"/>
+  <!-- Badge -->
+  <rect x="24" y="334" width="290" height="42" rx="10" fill="#0F172A"/>
+  <circle cx="46" cy="355" r="5" fill="#F97316"/>
+  <text x="62" y="359" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Banyo &amp; Mutfak Tadilatı • Vitrifiye Montajı</text>
+</svg>

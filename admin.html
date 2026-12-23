@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Usta Yönetim Paneli | Tesisatçı Yetiş Usta</title>
+    <link rel="icon" type="image/jpeg" href="assets/logo-icon.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/pro.css" />
+</head>
+
+<body class="admin-body">
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="index.html" class="logo">
+                <img src="assets/logo-icon.jpg" alt="Tesisatçı Yetiş Usta Logosu" class="logo-mark" width="54" height="38" />
+                <div class="logo-text">
+                    <strong>Yetiş Usta Panel</strong>
+                    <small>Önce / Sonra İş Yönetimi</small>
+                </div>
+            </a>
+            <a href="index.html" class="btn btn-outline btn-sm">← Siteye Dön</a>
+        </div>
+    </header>
+
+    <main class="container admin-container">
+        <!-- Giriş Ekranı -->
+        <section id="loginSection" class="admin-card login-card">
+            <h2>🔒 Usta Girişi</h2>
+            <p>Yeni iş eklemek veya mevcut işleri silmek için şifrenizi girin.</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="adminPassword">Panel Şifresi</label>
+                    <input type="password" id="adminPassword" placeholder="Şifrenizi yazın" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Giriş Yap</button>
+                <p id="loginError" class="error-text" hidden>Hatalı şifre girdiniz, tekrar deneyin.</p>
+            </form>
+        </section>
+
+        <!-- Yönetim Ekranı (Giriş Yapılınca Açılır) -->
+        <section id="dashboardSection" hidden>
+            <div class="admin-topbar">
+                <div>
+                    <h2>Hoş Geldin, Yetiş Usta 👋</h2>
+                    <p>Telefondan çektiğin <strong>Öncesi</strong> ve <strong>Sonrası</strong> fotoğrafları seçip siteye
+                        ekleyebilirsin.</p>
+                </div>
+                <button id="logoutBtn" class="btn btn-outline btn-sm">Çıkış Yap</button>
+            </div>
+
+            <!-- Yeni İş Ekleme Formu -->
+            <div class="admin-card">
+                <h3>➕ Yeni Önce / Sonra İşi Ekle</h3>
+                <form id="addJobForm" class="admin-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="jobTitle">Yapılan İşin Başlığı *</label>
+                            <input type="text" id="jobTitle" placeholder="Örn: Banyo Su Kaçağı Tespiti ve Tamiri"
+                                required />
+                        </div>
+                        <div class="form-group">
+                            <label for="jobCategory">Kategori *</label>
+                            <select id="jobCategory" required>
+                                <option value="Banyo & Tadilat">Banyo &amp; Tadilat</option>
+                                <option value="Su Kaçağı">Su Kaçağı</option>
+                                <option value="Tıkanıklık Açma">Tıkanıklık Açma</option>
+                                <option value="Petek & Kombi">Petek & Kombi</option>
+                                <option value="Tamir & Montaj">Tamir & Montaj</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="jobLocation">İlçe / Mahalle (İsteğe bağlı)</label>
+                        <input type="text" id="jobLocation" placeholder="Örn: Ümraniye / Çakmak" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="jobDesc">Kısa Açıklama *</label>
+                        <textarea id="jobDesc" rows="3"
+                            placeholder="Örn: Termal kamera ile temiz su borusundaki kaçak nokta atışı tespit edilip tek fayans kırılarak onarıldı."
+                            required></textarea>
+                    </div>
+
+                    <div class="photo-upload-grid">
+                        <div class="upload-box">
+                            <label for="beforeImage">1. ÖNCESİ Fotoğrafı Seç *</label>
+                            <input type="file" id="beforeImage" accept="image/*" required />
+                            <div class="preview-box" id="beforePreview">Fotoğraf seçilmedi</div>
+                        </div>
+
+                        <div class="upload-box">
+                            <label for="afterImage">2. SONRASI Fotoğrafı Seç *</label>
+                            <input type="file" id="afterImage" accept="image/*" required />
+                            <div class="preview-box" id="afterPreview">Fotoğraf seçilmedi</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="saveJobBtn" class="btn btn-primary btn-block">
+                        ✅ İşi Siteye Yayınla
+                    </button>
+                    <p id="saveStatus" class="status-text" hidden></p>
+                </form>
+            </div>
+
+            <!-- Mevcut İşler Listesi -->
+            <div class="admin-card">
+                <h3>📋 Yayındaki İşler (<span id="jobCount">0</span>)</h3>
+                <div id="adminJobsList" class="admin-jobs-list">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/crop.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+
+</html>
