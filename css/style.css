@@ -1661,12 +1661,12 @@ textarea:focus {
 
     .services-grid,
     .services-checklist,
-    .jobs-grid {
+    .jobs-grid,
+    .reviews-grid {
         grid-template-columns: repeat(2, 1fr);
     }
 
     .fault-grid,
-    .reviews-grid,
     .features-grid {
         grid-template-columns: repeat(3, 1fr);
     }

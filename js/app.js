@@ -93,7 +93,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <span class="review-avatar" aria-hidden="true">${review.author.charAt(0)}</span>
                 <div>
                   <strong>${review.author}</strong>
-                  <small>${review.region} • ${review.date}</small>
+                  <small>${review.region ? `${review.region} • ${review.date}` : `Google Yorumu • ${review.date}`}</small>
                 </div>
               </div>
               <svg width="20" height="20" viewBox="0 0 24 24" aria-label="Google">

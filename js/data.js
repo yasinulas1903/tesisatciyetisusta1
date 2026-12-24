@@ -527,25 +527,74 @@ const DEFAULT_JOBS = [
 // Google Haritalar yorum vitrini (js/data.js üzerinden kolayca güncellenebilir)
 const GOOGLE_REVIEWS = [
     {
-        author: "Mehmet K.",
-        region: "Ümraniye",
-        date: "Örnek Müşteri Yorumu",
+        author: "Serhat Bayar",
+        region: "",
+        date: "2 hafta önce",
         rating: 5,
-        text: "Banyodaki su kaçağını kısa sürede bulup kırmadan çözdü. Hem işçiliği temiz hem de söylediği saatte geldi, gönül rahatlığıyla tavsiye ederim."
+        text: "Usta gerçekten işinde çok başarılı herkonuda yardımcı oldu teşekkür ediyorum kendisine..."
     },
     {
-        author: "Ayşe T.",
-        region: "Çekmeköy / Taşdelen",
-        date: "Örnek Müşteri Yorumu",
+        author: "Yalçın İnci",
+        region: "",
+        date: "2 hafta önce",
         rating: 5,
-        text: "Mutfak bataryası ve klozet iç takımı değişimi için çağırdık. Çok özenli çalıştı, etrafı tertemiz bırakıp uygun fiyat verdi."
+        text: "Ustam işinin hakkını veren işini temiz yapan nadir bulunan kişii Allah yulunu bahtini açık etsin..."
     },
     {
-        author: "Hakan Y.",
-        region: "Pendik / Kurtköy",
-        date: "Örnek Müşteri Yorumu",
+        author: "Abdurrahman Bayraktar",
+        region: "",
+        date: "2 ay önce",
         rating: 5,
-        text: "Petek temizliği ve vana değişimi yaptırdık. Evimiz eskisinden çok daha iyi ısınıyor, işinin ehli bir usta."
+        text: "Sağolsun ustamız zamanında geldi işinin ehli titiz ve çabucak sorunumuzu çözdü eline sağlık. Tavsiye ederim."
+    },
+    {
+        author: "Sefa Aydın",
+        region: "",
+        date: "bir ay önce",
+        rating: 5,
+        text: "Kendisiyle sabah görüştüm, gün içinde bilgilendirme yaptı, işlerinin uzun sürdüğünü ve biraz geç gelebileceğini önceden söyledi. Geldiğinde sorunu hızlıca ve temiz bir şekilde çözdü. İletişimi iyi, işçiliği özenliydi. Memnun kaldım, tavsiye ederim."
+    },
+    {
+        author: "Akif Ozay",
+        region: "",
+        date: "3 ay önce",
+        rating: 5,
+        text: "Yetiş ustam elerine sağlık çok güzel olmuş gerçekten yine tam zamanında yaptın ve ömürlük oldu"
+    },
+    {
+        author: "Sezer Türk",
+        region: "",
+        date: "bir ay önce",
+        rating: 5,
+        text: "Musluk damlatma sorunu ve duşakabin silikon yenileme işlemi için hizmet aldım. Her iki işlem de özenli ve temiz bir işçilikle tamamlandı. İşini titizlikle ..."
+    },
+    {
+        author: "Pars Soğutma",
+        region: "",
+        date: "3 ay önce",
+        rating: 5,
+        text: "Daha önce gelen bir çok ustanın buraya gider olmaz yapılamaz dediği işi yaptı usta. Fabrikamızda dışarıya musluk istedik onuda halletti sağolsun işçiliğinden yana asla gözünüz arkada kalmaz."
+    },
+    {
+        author: "Levent Bahar",
+        region: "",
+        date: "2 ay önce",
+        rating: 5,
+        text: "Yetiş ustaya sorunu bildirdik gelip hemen sorunumuzu çözdü damlayan dirseği degistirdi kısa süre içerisinde cok teşekkürler."
+    },
+    {
+        author: "BAYRAM CAN KAYA",
+        region: "",
+        date: "2 ay önce",
+        rating: 5,
+        text: "Güzel ve temiz işçilik hizmeti aldık. Teşekkürler"
+    },
+    {
+        author: "Dokunma Yanarsın",
+        region: "",
+        date: "2 ay önce",
+        rating: 5,
+        text: "Yetiş usta tam saatinde gelip işini çok güzel ve profesyonel bir şekilde yaptı. Kendisine çok teşekkür ediyorum."
     }
 ];
 
